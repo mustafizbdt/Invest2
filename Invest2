@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Trade - Investment Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #8a2be2;
+            --secondary: #5d0fb9;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --background: #0f0c29;
+            --card-bg: #16213e;
+            --text: #e0e0e0;
+            --border: #333355;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--background), #302b63, #24243e);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: #ffcc00;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .balance {
+            text-align: center;
+        }
+
+        .balance-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffcc00;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-around;
+            background: var(--dark);
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 5px 15px;
+            border-radius: 10px;
+        }
+
+        .nav-item.active {
+            background: rgba(138, 43, 226, 0.2);
+        }
+
+        .nav-item i {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .nav-item:hover {
+            transform: translateY(-3px);
+        }
+
+        .content {
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .btn {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            outline: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border-radius: 50px;
+            border: 2px solid transparent;
+            background: linear-gradient(45deg, var(--primary), #00cc88, var(--primary)) border-box;
+            mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: destination-out;
+            mask-composite: exclude;
+            animation: border-animation 3s linear infinite;
+        }
+
+        @keyframes border-animation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .vip-plans {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .plan-item {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+        }
+
+        .plan-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .plan-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffcc00;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .plan-features {
+            list-style-type: none;
+            margin: 15px 0;
+        }
+
+        .plan-features li {
+            padding: 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .plan-features i {
+            color: var(--success);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: var(--dark);
+            font-size: 0.9rem;
+            color: var(--secondary);
+        }
+
+        .telegram-channel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding: 12px;
+            background: var(--primary);
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .telegram-channel:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+        }
+
+        .trc-address {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            word-break: break-all;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Live Chat Styles */
+        .chat-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+        }
+
+        .chat-btn i {
+            font-size: 1.5rem;
+        }
+
+        .chat-container {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 350px;
+            height: 450px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+            border: 1px solid var(--border);
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 15px;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h3 {
+            font-size: 1.2rem;
+        }
+
+        .close-chat {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .message.received {
+            background: rgba(138, 43, 226, 0.2);
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message.sent {
+            background: rgba(0, 136, 204, 0.2);
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            color: var(--text);
+            outline: none;
+        }
+
+        .chat-input button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        /* Screenshot Upload Styles */
+        .screenshot-upload {
+            margin: 15px 0;
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .screenshot-upload i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .screenshot-preview {
+            margin-top: 15px;
+            display: none;
+            text-align: center;
+        }
+
+        .screenshot-preview img {
+            max-width: 100%;
+            border-radius: 10px;
+        }
+
+        .deposit-status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.2);
+            color: var(--warning);
+        }
+
+        .status-approved {
+            background: rgba(40, 167, 69, 0.2);
+            color: var(--success);
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                border-radius: 0;
+            }
+            
+            nav {
+                flex-wrap: wrap;
+            }
+            
+            .nav-item {
+                width: 33.33%;
+                margin-bottom: 10px;
+            }
+            
+            .chat-container {
+                width: 90%;
+                right: 5%;
+                left: 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <h1>AI Trade</h1>
+            </div>
+            <div class="user-info">
+                <div class="balance">
+                    <div>Balance</div>
+                    <div class="balance-amount">$50.00</div>
+                </div>
+                <div class="user">
+                    <div>User</div>
+                    <div>John Doe</div>
+                </div>
+            </div>
+        </header>
+
+        <nav>
+            <div class="nav-item active" data-target="home">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+            <div class="nav-item" data-target="tasks">
+                <i class="fas fa-tasks"></i>
+                <span>Tasks</span>
+            </div>
+            <div class="nav-item" data-target="withdraw">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>Withdraw</span>
+            </div>
+            <div class="nav-item" data-target="deposit">
+                <i class="fas fa-wallet"></i>
+                <span>Deposit</span>
+            </div>
+            <div class="nav-item" data-target="vip">
+                <i class="fas fa-crown"></i>
+                <span>VIP</span>
+            </div>
+        </nav>
+
+        <div class="content">
+            <!-- Home Section -->
+            <div class="section active" id="home">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-chart-line"></i> Today's Earnings</h3>
+                    <div style="font-size: 2rem; text-align: center; color: #ffcc00;">$5.25</div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-bullhorn"></i> Notice</h3>
+                    <p>New tasks have been added! Complete them now to earn extra income.</p>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-history"></i> Recent Activity</h3>
+                    <div class="task-item">
+                        <div>Task Completed</div>
+                        <div style="color: var(--success);">+$2.50</div>
+                    </div>
+                    <div class="task-item">
+                        <div>Referral Bonus</div>
+                        <div style="color: var(--success);">+$5.00</div>
+                    </div>
+                    <div class="task-item">
+                        <div>Withdrawal</div>
+                        <div style="color: var(--danger);">-$10.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks Section -->
+            <div class="section" id="tasks">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-tasks"></i> Available Tasks</h3>
+                    
+                    <div class="task-item">
+                        <div>
+                            <div>Join Telegram Channel</div>
+                            <div style="font-size: 0.8rem; color: var(--secondary);">Time: 10 min</div>
+                        </div>
+                        <button class="btn">$1.50</button>
+                    </div>
+                    
+                    <div class="task-item">
+                        <div>
+                            <div>Like YouTube Video</div>
+                            <div style="font-size: 0.8rem; color: var(--secondary);">Time: 5 min</div>
+                        </div>
+                        <button class="btn">$0.75</button>
+                    </div>
+                    
+                    <div class="task-item">
+                        <div>
+                            <div>Follow Facebook Page</div>
+                            <div style="font-size: 0.8rem; color: var(--secondary);">Time: 8 min</div>
+                        </div>
+                        <button class="btn">$1.00</button>
+                    </div>
+                    
+                    <div class="task-item">
+                        <div>
+                            <div>Write App Review</div>
+                            <div style="font-size: 0.8rem; color: var(--secondary);">Time: 15 min</div>
+                        </div>
+                        <button class="btn">$2.50</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Withdraw Section -->
+            <div class="section" id="withdraw">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-money-bill-wave"></i> Withdraw</h3>
+                    
+                    <div class="form-group">
+                        <label for="withdraw-amount">Amount ($)</label>
+                        <input type="number" class="form-control" id="withdraw-amount" placeholder="Enter amount">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="withdraw-address">TRC20 Wallet Address</label>
+                        <input type="text" class="form-control" id="withdraw-address" placeholder="Enter your TRC20 address">
+                    </div>
+                    
+                    <button class="btn" style="width: 100%;">Request Withdrawal</button>
+                    
+                    <div style="margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+                        <h4><i class="fas fa-info-circle"></i> Withdrawal Information</h4>
+                        <p style="font-size: 0.9rem; margin-top: 10px;">Minimum Withdrawal: $5.00</p>
+                        <p style="font-size: 0.9rem;">Processing Time: 24-48 hours</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deposit Section -->
+            <div class="section" id="deposit">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-wallet"></i> Deposit</h3>
+                    
+                    <div class="form-group">
+                        <label for="deposit-amount">Amount ($)</label>
+                        <input type="number" class="form-control" id="deposit-amount" placeholder="Enter amount">
+                    </div>
+                    
+                    <div class="trc-address">
+                        <p><strong>Our TRC20 Address:</strong></p>
+                        <p id="trc-address">TLa2f4fW44mC3pVahNkyCzLfYSDc5GisbZ</p>
+                        <button class="copy-btn" onclick="copyTRCAddress()"><i class="fas fa-copy"></i> Copy Address</button>
+                    </div>
+                    
+                    <div class="screenshot-upload" id="screenshot-upload">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Upload Deposit Screenshot</p>
+                        <input type="file" id="screenshot-input" accept="image/*" style="display: none;">
+                    </div>
+                    
+                    <div class="screenshot-preview" id="screenshot-preview">
+                        <img id="preview-image" src="" alt="Screenshot Preview">
+                        <button class="btn" style="margin-top: 10px;" onclick="removeScreenshot()">Remove Screenshot</button>
+                    </div>
+                    
+                    <div class="deposit-status status-pending" id="deposit-status">
+                        <i class="fas fa-clock"></i> Your deposit is pending review
+                    </div>
+                    
+                    <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px; margin: 15px 0;">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Instructions</h4>
+                        <p style="font-size: 0.9rem; margin-top: 10px;">1. Send funds to the TRC20 address above</p>
+                        <p style="font-size: 0.9rem;">2. Take a screenshot of the transaction</p>
+                        <p style="font-size: 0.9rem;">3. Upload the screenshot</p>
+                        <p style="font-size: 0.9rem;">4. Wait for admin approval</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="transaction-id">Transaction ID (TXID)</label>
+                        <input type="text" class="form-control" id="transaction-id" placeholder="Enter transaction ID">
+                    </div>
+                    
+                    <button class="btn" style="width: 100%;" id="submit-deposit">Confirm Deposit</button>
+                </div>
+            </div>
+
+            <!-- VIP Section -->
+            <div class="section" id="vip">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-crown"></i> VIP Plans</h3>
+                    <p>Purchase VIP plans for higher earnings and exclusive benefits.</p>
+                    
+                    <div class="vip-plans">
+                        <div class="plan-item">
+                            <h4>Basic Plan</h4>
+                            <div class="plan-price">$5</div>
+                            <ul class="plan-features">
+                                <li><i class="fas fa-check"></i> 10 Daily Tasks</li>
+                                <li><i class="fas fa-check"></i> Task Value $0.75</li>
+                                <li><i class="fas fa-check"></i> Standard Support</li>
+                            </ul>
+                            <button class="btn" style="width: 100%;">Buy Now</button>
+                        </div>
+                        
+                        <div class="plan-item">
+                            <h4>Silver Plan</h4>
+                            <div class="plan-price">$10</div>
+                            <ul class="plan-features">
+                                <li><i class="fas fa-check"></i> 20 Daily Tasks</li>
+                                <li><i class="fas fa-check"></i> Task Value $1.00</li>
+                                <li><i class="fas fa-check"></i> Priority Support</li>
+                            </ul>
+                            <button class="btn" style="width: 100%;">Buy Now</button>
+                        </div>
+                        
+                        <div class="plan-item">
+                            <h4>Gold Plan</h4>
+                            <div class="plan-price">$20</div>
+                            <ul class="plan-features">
+                                <li><i class="fas fa-check"></i> 40 Daily Tasks</li>
+                                <li><i class="fas fa-check"></i> Task Value $1.25</li>
+                                <li><i class="fas fa-check"></i> 24/7 Support</li>
+                            </ul>
+                            <button class="btn" style="width: 100%;">Buy Now</button>
+                        </div>
+                        
+                        <div class="plan-item">
+                            <h4>Platinum Plan</h4>
+                            <div class="plan-price">$50</div>
+                            <ul class="plan-features">
+                                <li><i class="fas fa-check"></i> 100 Daily Tasks</li>
+                                <li><i class="fas fa-check"></i> Task Value $1.50</li>
+                                <li><i class="fas fa-check"></i> VIP Support</li>
+                            </ul>
+                            <button class="btn" style="width: 100%;">Buy Now</button>
+                        </div>
+                        
+                        <div class="plan-item">
+                            <h4>Diamond Plan</h4>
+                            <div class="plan-price">$100</div>
+                            <ul class="plan-features">
+                                <li><i class="fas fa-check"></i> Unlimited Tasks</li>
+                                <li><i class="fas fa-check"></i> Task Value $2.00</li>
+                                <li><i class="fas fa-check"></i> 24/7 VIP Support</li>
+                            </ul>
+                            <button class="btn" style="width: 100%;">Buy Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>AI Trade &copy; 2023. All rights reserved.</p>
+            <a href="http://t.me/doearnbd" class="telegram-channel">
+                <i class="fab fa-telegram"></i> Join our Telegram Support Group
+            </a>
+        </footer>
+    </div>
+
+    <!-- Live Chat Button -->
+    <div class="chat-btn" id="chat-btn">
+        <i class="fas fa-comments"></i>
+    </div>
+
+    <!-- Live Chat Container -->
+    <div class="chat-container" id="chat-container">
+        <div class="chat-header">
+            <h3>Live Support</h3>
+            <button class="close-chat" id="close-chat"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="message received">
+                Hello! How can I help you today?
+            </div>
+            <div class="message sent">
+                I have a question about my deposit.
+            </div>
+            <div class="message received">
+                Please provide your transaction ID and I'll check it for you.
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chat-input" placeholder="Type your message...">
+            <button id="send-message"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Navigation handling
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.section');
+            
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const target = this.getAttribute('data-target');
+                    
+                    // Remove active class from all nav items and sections
+                    navItems.forEach(navItem => navItem.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+                    
+                    // Add active class to clicked nav item and corresponding section
+                    this.classList.add('active');
+                    document.getElementById(target).classList.add('active');
+                });
+            });
+            
+            // Simulate task completion
+            const taskButtons = document.querySelectorAll('#tasks .btn');
+            taskButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    alert('Task completed! Funds have been added to your account.');
+                });
+            });
+            
+            // Simulate plan purchase
+            const planButtons = document.querySelectorAll('#vip .btn');
+            planButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const planName = this.closest('.plan-item').querySelector('h4').textContent;
+                    alert(`${planName} successfully purchased! Your account has been upgraded.`);
+                });
+            });
+            
+            // Withdraw form handling
+            const withdrawBtn = document.querySelector('#withdraw .btn');
+            withdrawBtn.addEventListener('click', function() {
+                const amount = document.getElementById('withdraw-amount').value;
+                const address = document.getElementById('withdraw-address').value;
+                
+                if(!amount || !address) {
+                    alert('Please provide all required information.');
+                    return;
+                }
+                
+                if(amount < 5) {
+                    alert('Minimum withdrawal amount is $5.00');
+                    return;
+                }
+                
+                alert(`Withdrawal request submitted successfully! ${amount} USD will be sent to your TRC20 wallet.`);
+            });
+            
+            // Deposit form handling
+            const depositBtn = document.getElementById('submit-deposit');
+            depositBtn.addEventListener('click', function() {
+                const amount = document.getElementById('deposit-amount').value;
+                const txid = document.getElementById('transaction-id').value;
+                const screenshot = document.getElementById('screenshot-input').files[0];
+                
+                if(!amount || !txid || !screenshot) {
+                    alert('Please provide all information and upload a screenshot.');
+                    return;
+                }
+                
+                document.getElementById('deposit-status').style.display = 'block';
+                alert(`Deposit request submitted successfully! ${amount} USD will be added to your account after admin approval.`);
+            });
+            
+            // Screenshot upload handling
+            const screenshotUpload = document.getElementById('screenshot-upload');
+            const screenshotInput = document.getElementById('screenshot-input');
+            const screenshotPreview = document.getElementById('screenshot-preview');
+            const previewImage = document.getElementById('preview-image');
+            
+            screenshotUpload.addEventListener('click', function() {
+                screenshotInput.click();
+            });
+            
+            screenshotInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        previewImage.src = e.target.result;
+                        screenshotPreview.style.display = 'block';
+                    }
+                    
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+            
+            // Live chat functionality
+            const chatBtn = document.getElementById('chat-btn');
+            const chatContainer = document.getElementById('chat-container');
+            const closeChat = document.getElementById('close-chat');
+            const chatInput = document.getElementById('chat-input');
+            const sendMessage = document.getElementById('send-message');
+            const chatMessages = document.getElementById('chat-messages');
+            
+            chatBtn.addEventListener('click', function() {
+                chatContainer.style.display = 'flex';
+            });
+            
+            closeChat.addEventListener('click', function() {
+                chatContainer.style.display = 'none';
+            });
+            
+            function addMessage(text, isReceived) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(isReceived ? 'received' : 'sent');
+                messageDiv.textContent = text;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            sendMessage.addEventListener('click', function() {
+                const message = chatInput.value.trim();
+                if (message) {
+                    addMessage(message, false);
+                    chatInput.value = '';
+                    
+                    // Simulate response after a short delay
+                    setTimeout(() => {
+                        addMessage('Thank you for your message. Our support team will get back to you shortly.', true);
+                    }, 1000);
+                }
+            });
+            
+            chatInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage.click();
+                }
+            });
+        });
+        
+        // Copy TRC20 address function
+        function copyTRCAddress() {
+            const trcAddress = document.getElementById('trc-address');
+            const textArea = document.createElement('textarea');
+            textArea.value = trcAddress.textContent;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('Copy');
+            textArea.remove();
+            
+            alert('TRC20 address copied to clipboard!');
+        }
+        
+        // Remove screenshot function
+        function removeScreenshot() {
+            document.getElementById('screenshot-input').value = '';
+            document.getElementById('screenshot-preview').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
